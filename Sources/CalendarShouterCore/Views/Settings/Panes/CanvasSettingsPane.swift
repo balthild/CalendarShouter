@@ -276,9 +276,23 @@ private struct AddCanvasAccountSheet: View {
 
 	@Environment(\.dismiss) private var dismiss
 	@State private var domain: String
-	@State private var pending: CanvasService.PendingSignIn?
-	@State private var message: String?
-	@State private var isWorking = false
+	@State private var phase: Phase = .enteringDomain(error: nil)
+
+	/// The mutually exclusive steps of the sign-in process.
+	///
+	/// One value rather than a flag per step: a spinner, "the web view is up" and "a failure
+	/// is showing" are facts about the same step, and as separate flags they can contradict
+	/// each other.
+	private enum Phase: Sendable {
+		/// Waiting for a domain; `error` is why the previous attempt failed.
+		case enteringDomain(error: String?)
+		/// Asking Canvas about the domain.
+		case verifying
+		/// The web page is up; `error` is what it reported without the flow ending.
+		case authorizing(CanvasService.PendingSignIn, error: String?)
+		/// Exchanging the authorization code for tokens.
+		case finishing(CanvasService.PendingSignIn)
+	}
 
 	init(canvasService: CanvasService, initialDomain: String, storeIdentifier: UUID) {
 		self.canvasService = canvasService
@@ -297,7 +311,12 @@ private struct AddCanvasAccountSheet: View {
 					url: url,
 					storeIdentifier: storeIdentifier,
 					onCode: { finish(pending: pending, code: $0) },
-					onFailure: { _ in fail(with: .canvasErrorSignInFailed) }
+					onFailure: { _ in
+						phase = .authorizing(
+							pending,
+							error: String(localizable: .canvasErrorSignInFailed)
+						)
+					}
 				)
 				.frame(minWidth: 720, minHeight: 640)
 			} else {
@@ -307,8 +326,8 @@ private struct AddCanvasAccountSheet: View {
 					.onSubmit { verify() }
 			}
 
-			if let message {
-				Text(message)
+			if let errorMessage {
+				Text(errorMessage)
 					.font(.footnote)
 					.foregroundStyle(.red)
 			}
@@ -345,24 +364,44 @@ private struct AddCanvasAccountSheet: View {
 		CanvasOAuth.authorizationURL(domain: pending.domain, credentials: pending.credentials)
 	}
 
+	/// The sign-in in progress, once the domain has been verified.
+	private var pending: CanvasService.PendingSignIn? {
+		switch phase {
+		case .authorizing(let pending, _), .finishing(let pending): pending
+		case .enteringDomain, .verifying: nil
+		}
+	}
+
+	private var errorMessage: String? {
+		switch phase {
+		case .enteringDomain(let error), .authorizing(_, let error): error
+		case .verifying, .finishing: nil
+		}
+	}
+
+	private var isWorking: Bool {
+		switch phase {
+		case .verifying, .finishing: true
+		case .enteringDomain, .authorizing: false
+		}
+	}
+
 	private func verify() {
-		guard !isWorking else { return }
-		isWorking = true
-		message = nil
+		guard case .enteringDomain = phase else { return }
+		phase = .verifying
 
 		Task { @MainActor in
 			do {
-				pending = try await canvasService.verifyDomain(domain)
+				phase = .authorizing(try await canvasService.verifyDomain(domain), error: nil)
 			} catch {
-				fail(with: Self.key(for: error))
+				phase = .enteringDomain(error: String(localizable: Self.key(for: error)))
 			}
-			isWorking = false
 		}
 	}
 
 	private func finish(pending: CanvasService.PendingSignIn, code: String) {
-		guard !isWorking else { return }
-		isWorking = true
+		guard case .authorizing = phase else { return }
+		phase = .finishing(pending)
 
 		Task { @MainActor in
 			do {
@@ -373,15 +412,9 @@ private struct AddCanvasAccountSheet: View {
 				)
 				dismiss()
 			} catch {
-				self.pending = nil
-				fail(with: Self.key(for: error))
+				phase = .enteringDomain(error: String(localizable: Self.key(for: error)))
 			}
-			isWorking = false
 		}
-	}
-
-	private func fail(with key: String.Localizable) {
-		message = String(localizable: key)
 	}
 
 	private static func key(for error: Error) -> String.Localizable {
