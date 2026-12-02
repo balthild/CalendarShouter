@@ -435,13 +435,6 @@
 				"zh-Hans": { "stringUnit": { "state": "translated", "value": "重新登录" } }
 			}
 		},
-		"close": {
-			"extractionState": "manual",
-			"localizations": {
-				"en": { "stringUnit": { "state": "translated", "value": "Close" } },
-				"zh-Hans": { "stringUnit": { "state": "translated", "value": "关闭" } }
-			}
-		},
 		"demoAssignmentTitle": {
 			"extractionState": "manual",
 			"localizations": {
@@ -759,6 +752,13 @@
 			"localizations": {
 				"en": { "stringUnit": { "state": "translated", "value": "Notes" } },
 				"zh-Hans": { "stringUnit": { "state": "translated", "value": "备注" } }
+			}
+		},
+		"ok": {
+			"extractionState": "manual",
+			"localizations": {
+				"en": { "stringUnit": { "state": "translated", "value": "OK" } },
+				"zh-Hans": { "stringUnit": { "state": "translated", "value": "好" } }
 			}
 		},
 		"oneHour": {

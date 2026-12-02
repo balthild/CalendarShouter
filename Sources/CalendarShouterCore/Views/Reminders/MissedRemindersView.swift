@@ -92,6 +92,6 @@ struct MissedRemindersView: View {
 			.keyboardShortcut(.defaultAction)
 		}
 		.padding(.horizontal, 20)
-		.padding(.vertical, 14)
+		.padding(.vertical, 16)
 	}
 }

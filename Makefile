@@ -232,21 +232,23 @@ package: sign ## Produce a distributable disk image in .build/dist.
 		"$(APP_BUNDLE)"
 	@printf '%s\n' "Created $(APP_PACKAGE)"
 
-rerun: APP_ARGS ?= --open-settings
-rerun: sign ## Build, bundle, and relaunch the app with arguments.
+kill: ## Kill the current running app instance.
 	pkill -f "Contents/MacOS/$(APP_NAME)" || true
+
+rerun: APP_ARGS ?= --open-settings
+rerun: sign kill ## Build, bundle, and relaunch the app with arguments.
 	open -n "$(APP_BUNDLE)" --args $(APP_ARGS)
 
-demo: sign ## Show a demo calendar reminder to inspect the panel.
+demo: sign kill ## Show a demo calendar reminder to inspect the panel.
 	open -n "$(APP_BUNDLE)" --args --demo-calendar
 
-demo-missed: sign ## Show a demo missed calendar reminder backlog to inspect the summary panel.
+demo-missed: sign kill ## Show a demo missed calendar reminder backlog to inspect the summary panel.
 	open -n "$(APP_BUNDLE)" --args --demo-calendar-missed
 
-demo-reminder: sign ## Show a demo Reminders-app reminder to inspect the panel.
+demo-reminder: sign kill ## Show a demo Reminders-app reminder to inspect the panel.
 	open -n "$(APP_BUNDLE)" --args --demo-reminder
 
-demo-upcoming: sign ## Show a demo upcoming-reminders list to inspect the panel.
+demo-upcoming: sign kill ## Show a demo upcoming-reminders list to inspect the panel.
 	open -n "$(APP_BUNDLE)" --args --demo-upcoming
 
 dev: localize ## Run without bundling. Calendar access and the login item do not work.

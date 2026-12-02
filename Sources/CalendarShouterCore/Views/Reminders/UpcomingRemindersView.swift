@@ -15,29 +15,19 @@ struct UpcomingRemindersView: View {
 			} else {
 				list
 			}
+			Divider()
+			actions
 		}
 		.frame(width: UpcomingRemindersWindowController.panelWidth)
 	}
 
 	private var header: some View {
-		HStack(spacing: 8) {
-			Text(localizable: .upcomingReminders)
-				.font(.title3.weight(.semibold))
-
-			Spacer(minLength: 0)
-
-			Button(action: onClose) {
-				Image(systemName: "xmark")
-					.font(.callout)
-			}
-			.buttonStyle(.plain)
-			.foregroundStyle(.secondary)
-			.accessibilityLabel(Text(localizable: .close))
-		}
-		.frame(maxWidth: .infinity, alignment: .leading)
-		.padding(.horizontal, 20)
-		.padding(.top, 20)
-		.padding(.bottom, 14)
+		Text(localizable: .upcomingReminders)
+			.font(.title3.weight(.semibold))
+			.frame(maxWidth: .infinity, alignment: .leading)
+			.padding(.horizontal, 20)
+			.padding(.top, 20)
+			.padding(.bottom, 14)
 	}
 
 	private var emptyState: some View {
@@ -46,7 +36,7 @@ struct UpcomingRemindersView: View {
 			.foregroundStyle(.secondary)
 			.frame(maxWidth: .infinity, alignment: .leading)
 			.padding(.horizontal, 20)
-			.padding(.bottom, 20)
+			.padding(.bottom, 18)
 	}
 
 	private var list: some View {
@@ -61,6 +51,19 @@ struct UpcomingRemindersView: View {
 		}
 		.frame(maxHeight: 400)
 		.padding(.bottom, 18)
+	}
+
+	private var actions: some View {
+		HStack(spacing: 12) {
+			Spacer(minLength: 0)
+
+			Button(action: onClose) {
+				Text(localizable: .ok).frame(minWidth: 50)
+			}
+			.keyboardShortcut(.defaultAction)
+		}
+		.padding(.horizontal, 20)
+		.padding(.vertical, 16)
 	}
 
 	private func row(for fire: ReminderFire) -> some View {
