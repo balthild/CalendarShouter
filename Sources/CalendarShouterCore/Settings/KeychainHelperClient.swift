@@ -33,9 +33,9 @@ public struct KeychainHelperClient: SecretStore {
 
 	/// Runs one helper invocation. Injectable so the status-to-error mapping can be tested without
 	/// a signed bundle or a real keychain.
-	typealias Run = @Sendable (_ op: String, _ key: String, _ value: Data?) throws -> (
-		status: Int32, output: Data, message: String
-	)
+	typealias Run =
+		@Sendable (_ op: String, _ key: String, _ value: Data?)
+		throws -> (status: Int32, output: Data, message: String)
 
 	private static let helperName = "CalendarShouterKeychainHelper"
 
