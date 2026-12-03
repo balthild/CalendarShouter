@@ -39,7 +39,7 @@ struct MissedRemindersView: View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: 12) {
 				ForEach(fires) { fire in
-					row(for: fire)
+					ReminderListRow(fire: fire, date: \.event.startDate)
 				}
 			}
 			.frame(maxWidth: .infinity, alignment: .leading)
@@ -47,23 +47,6 @@ struct MissedRemindersView: View {
 		}
 		.frame(maxHeight: 240)
 		.padding(.bottom, 18)
-	}
-
-	private func row(for fire: ReminderFire) -> some View {
-		HStack(alignment: .top, spacing: 8) {
-			Circle()
-				.fill(Color(rgb: fire.event.calendar.color))
-				.frame(width: 8, height: 8)
-				.padding(.top, 5)
-			VStack(alignment: .leading, spacing: 2) {
-				Text(fire.event.displayTitle)
-					.font(.callout)
-					.fixedSize(horizontal: false, vertical: true)
-				Text(fire.event.reminderTimeText)
-					.font(.caption)
-					.foregroundStyle(.secondary)
-			}
-		}
 	}
 
 	private var actions: some View {

@@ -43,7 +43,9 @@ struct UpcomingRemindersView: View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: 12) {
 				ForEach(fires) { fire in
-					row(for: fire)
+					// The fire time, not the event's own time: one event can carry several
+					// alarms, and the event's time would make those rows look alike.
+					ReminderListRow(fire: fire, date: \.fireDate)
 				}
 			}
 			.frame(maxWidth: .infinity, alignment: .leading)
@@ -64,31 +66,5 @@ struct UpcomingRemindersView: View {
 		}
 		.padding(.horizontal, 20)
 		.padding(.vertical, 16)
-	}
-
-	private func row(for fire: ReminderFire) -> some View {
-		HStack(alignment: .top, spacing: 8) {
-			Circle()
-				.fill(Color(rgb: fire.event.calendar.color))
-				.frame(width: 8, height: 8)
-				.padding(.top, 5)
-			VStack(alignment: .leading, spacing: 2) {
-				Text(fire.event.displayTitle)
-					.font(.callout)
-					.fixedSize(horizontal: false, vertical: true)
-				Text(detailText(for: fire))
-					.font(.caption)
-					.foregroundStyle(.secondary)
-			}
-		}
-	}
-
-	/// The source and the instant the reminder will be shown.
-	///
-	/// The fire time rather than the event's own time: one event can carry several
-	/// alarms, and showing the event's time would make those rows indistinguishable.
-	private func detailText(for fire: ReminderFire) -> String {
-		let time = fire.fireDate.formatted(.dateTime.month(.abbreviated).day().hour().minute())
-		return "\(fire.event.calendar.title) · \(time)"
 	}
 }

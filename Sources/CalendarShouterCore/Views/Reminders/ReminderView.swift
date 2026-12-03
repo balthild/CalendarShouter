@@ -23,7 +23,8 @@ struct ReminderView: View {
 			HStack(spacing: 6) {
 				Circle()
 					.fill(Color(rgb: fire.event.calendar.color))
-					.frame(width: 9, height: 9)
+					.frame(width: 7, height: 7)
+
 				Text(fire.event.calendar.title)
 					.font(.caption)
 					.foregroundStyle(.secondary)
@@ -41,11 +42,11 @@ struct ReminderView: View {
 
 	@ViewBuilder
 	private var details: some View {
-		VStack(alignment: .leading, spacing: 10) {
-			detailRow(systemImage: "clock", text: fire.event.reminderTimeText)
+		VStack(alignment: .leading, spacing: 8) {
+			detailRow(icon: "clock", text: fire.event.reminderTimeText)
 
 			if let location = fire.event.location {
-				detailRow(systemImage: "mappin.and.ellipse", text: location)
+				detailRow(icon: "mappin.and.ellipse", text: location)
 			}
 
 			if let notes = fire.event.notes {
@@ -57,17 +58,17 @@ struct ReminderView: View {
 		.padding(.bottom, 18)
 	}
 
-	private func detailRow(systemImage: String, text: String) -> some View {
+	private func detailRow(icon: String, text: String) -> some View {
 		HStack(alignment: .firstTextBaseline, spacing: 6) {
-			Image(systemName: systemImage)
+			Image(systemName: icon)
 				.font(.callout)
-				.foregroundStyle(.secondary)
-				.frame(width: 16)
+				.frame(width: 13)
+
 			Text(text)
 				.font(.callout)
 				.fixedSize(horizontal: false, vertical: true)
 		}
-		.padding(.leading, -1)
+		.foregroundStyle(.secondary)
 	}
 
 	private func notesSection(_ notes: String) -> some View {
@@ -82,6 +83,7 @@ struct ReminderView: View {
 			}
 			.frame(maxHeight: 120)
 		}
+		.padding(.top, 2)
 	}
 
 	private var actions: some View {
