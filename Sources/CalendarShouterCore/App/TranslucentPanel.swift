@@ -49,16 +49,9 @@ enum TranslucentPanel {
 		let effectView = NSVisualEffectView(
 			frame: NSRect(x: 0, y: 0, width: width, height: height)
 		)
-		effectView.material = .hudWindow
+		effectView.material = .popover
 		effectView.blendingMode = .behindWindow
 		effectView.state = .active
-
-		// `hudWindow` alone lets a dark window behind it pull the panel down to mid grey
-		// (measured: 136 over black, 245 over white), where the black label sits poorly.
-		// A wash of white in light and black in dark evens the tone out.
-		let tintView = MaterialTintView(frame: effectView.bounds)
-		tintView.autoresizingMask = [.width, .height]
-		effectView.addSubview(tintView)
 
 		hostingView.frame = effectView.bounds
 		hostingView.autoresizingMask = [.width, .height]
@@ -108,39 +101,6 @@ enum TranslucentPanel {
 				guard let panel, panel.isVisible else { return }
 				_ = panel.makeFirstResponder(nil)
 			}
-		}
-	}
-
-}
-
-/// Lays a flat wash over the panel's material so its tone stops following the window behind it.
-///
-/// `NSVisualEffectView` composites the material in the window server, so this cannot be a layer
-/// on the content: it has to be a view above the effect view and below the content.
-private final class MaterialTintView: NSView {
-	private static let opacity: CGFloat = 0.25
-
-	override init(frame: NSRect) {
-		super.init(frame: frame)
-		wantsLayer = true
-		refresh()
-	}
-
-	@available(*, unavailable)
-	required init?(coder: NSCoder) { fatalError() }
-
-	override func viewDidChangeEffectiveAppearance() {
-		super.viewDidChangeEffectiveAppearance()
-		refresh()
-	}
-
-	private func refresh() {
-		effectiveAppearance.performAsCurrentDrawingAppearance {
-			// White in light appearance deepens the wash; in dark it has to be black, or the
-			// panel goes grey under the white label the dark appearance uses.
-			let isDark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-			let baseTint = isDark ? NSColor.black : NSColor.white
-			layer?.backgroundColor = baseTint.withAlphaComponent(Self.opacity).cgColor
 		}
 	}
 }
