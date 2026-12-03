@@ -1,13 +1,16 @@
 import AppKit
 import SwiftUI
 
-/// Builds the borderless, translucent panels the app floats above other windows, so every
-/// such panel shares the same material, shape and reveal.
+/// Builds the translucent panels the app floats above other windows, so every such panel
+/// shares the same material, shape and reveal.
 @MainActor
 enum TranslucentPanel {
-	static let cornerRadius: CGFloat = 12
-
 	/// Configures `panel` to show `content` on a rounded material spanning `width`.
+	///
+	/// `panel` must be created with a `.titled` + `.fullSizeContentView` style mask. The window
+	/// has to be a real titled window to get the frame's rim highlight, and it has to be opaque:
+	/// a non-opaque window loses that highlight. The title bar itself is hidden below, so the
+	/// panel still reads as a floating card.
 	///
 	/// The panel is sized to the content's height.
 	static func configure<Content: View>(_ panel: NSPanel, content: Content, width: CGFloat) {
@@ -15,8 +18,13 @@ enum TranslucentPanel {
 		// Stay above ordinary windows so the panel is not lost behind them.
 		panel.level = .floating
 		panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-		panel.isOpaque = false
-		panel.backgroundColor = .clear
+		panel.titlebarAppearsTransparent = true
+		panel.titleVisibility = .hidden
+		for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+			panel.standardWindowButton(button)?.isHidden = true
+		}
+		panel.isOpaque = true
+		panel.backgroundColor = .windowBackgroundColor
 		panel.hasShadow = true
 		panel.isMovableByWindowBackground = true
 		panel.hidesOnDeactivate = false
@@ -24,6 +32,9 @@ enum TranslucentPanel {
 		panel.animationBehavior = .utilityWindow
 
 		let hostingView = NSHostingView(rootView: content)
+		// `fullSizeContentView` makes AppKit report the hidden title bar as a safe-area inset,
+		// which SwiftUI honours by leaving its top empty.
+		hostingView.safeAreaRegions = []
 		hostingView.frame = NSRect(x: 0, y: 0, width: width, height: 200)
 		hostingView.layoutSubtreeIfNeeded()
 		// Sized to the content, with no minimum: a taller panel would centre the
@@ -31,17 +42,16 @@ enum TranslucentPanel {
 		let height = hostingView.fittingSize.height
 
 		// The material behind the content is what gives the panel its
-		// Quick Look-like translucency. A `behindWindow` material is composited by
-		// the window server in the *window's* shape, so its corners are rounded
-		// with a mask image; `layer.cornerRadius` would only clip the content on
-		// top and leave the material square behind it.
+		// Quick Look-like translucency. A `behindWindow` material is composited by the window
+		// server in the *window's* shape, so a titled window's own rounded corners clip it —
+		// no mask image is needed, and one would fight the window's radius with a visible
+		// second edge.
 		let effectView = NSVisualEffectView(
 			frame: NSRect(x: 0, y: 0, width: width, height: height)
 		)
 		effectView.material = .hudWindow
 		effectView.blendingMode = .behindWindow
 		effectView.state = .active
-		effectView.maskImage = roundedMask(cornerRadius: cornerRadius)
 
 		// `hudWindow` alone lets a dark window behind it pull the panel down to mid grey
 		// (measured: 136 over black, 245 over white), where the black label sits poorly.
@@ -101,25 +111,6 @@ enum TranslucentPanel {
 		}
 	}
 
-	/// A resizable rounded-rectangle mask, used to round the material itself.
-	private static func roundedMask(cornerRadius: CGFloat) -> NSImage {
-		// The image only needs to be large enough to contain one corner; the
-		// stretchable middle is defined by the cap insets.
-		let edge = cornerRadius * 2 + 1
-		let image = NSImage(size: NSSize(width: edge, height: edge), flipped: false) { rect in
-			NSColor.black.setFill()
-			NSBezierPath(roundedRect: rect, xRadius: cornerRadius, yRadius: cornerRadius).fill()
-			return true
-		}
-		image.capInsets = NSEdgeInsets(
-			top: cornerRadius,
-			left: cornerRadius,
-			bottom: cornerRadius,
-			right: cornerRadius
-		)
-		image.resizingMode = .stretch
-		return image
-	}
 }
 
 /// Lays a flat wash over the panel's material so its tone stops following the window behind it.
@@ -132,10 +123,6 @@ private final class MaterialTintView: NSView {
 	override init(frame: NSRect) {
 		super.init(frame: frame)
 		wantsLayer = true
-		// `maskImage` shapes the material alone, not the subviews above it, so the wash has to
-		// round itself or it fills the corners the material leaves clear.
-		layer?.cornerRadius = TranslucentPanel.cornerRadius
-		layer?.masksToBounds = true
 		refresh()
 	}
 

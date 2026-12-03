@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Shows the reminders that are due soonest in a borderless, translucent panel.
+/// Shows the reminders that are due soonest in a translucent panel.
 ///
 /// The panel is a read-only overview: reminders themselves are still presented one by one
 /// when they come due, so nothing here changes the scheduler's state.
@@ -19,7 +19,7 @@ public final class UpcomingRemindersWindowController {
 
 		let panel = UpcomingPanel(
 			contentRect: NSRect(x: 0, y: 0, width: Self.panelWidth, height: 200),
-			styleMask: [.borderless, .nonactivatingPanel],
+			styleMask: [.titled, .fullSizeContentView, .nonactivatingPanel],
 			backing: .buffered,
 			defer: false
 		)

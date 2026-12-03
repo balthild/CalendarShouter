@@ -1,8 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Presents reminders as borderless, translucent panels that float above other
-/// windows.
+/// Presents reminders as translucent panels that float above other windows.
 @MainActor
 public final class ReminderWindowController {
 	static let panelWidth: CGFloat = 380
@@ -70,7 +69,7 @@ public final class ReminderWindowController {
 	private func makePanel(content: some View) -> ReminderPanel {
 		let panel = ReminderPanel(
 			contentRect: NSRect(x: 0, y: 0, width: Self.panelWidth, height: 200),
-			styleMask: [.borderless, .nonactivatingPanel],
+			styleMask: [.titled, .fullSizeContentView, .nonactivatingPanel],
 			backing: .buffered,
 			defer: false
 		)
